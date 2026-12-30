@@ -285,3 +285,8 @@ body::before{background:var(--stage)}
 #ana .iss h3{font-size:clamp(17px,5vw,21px)}
 #ana .gh{white-space:normal;line-height:1.2;padding:8px 12px}
 #ana .msr{grid-template-columns:minmax(0,62px) minmax(0,1fr) auto minmax(0,54px);gap:8px}
+
+/* v8: босс по центру сцены, мягкое покачивание */
+.arena .mon .mb{transform-origin:120px 132px}
+@keyframes bob{50%{transform:translateY(-4px) scale(1.015)}}
+.arena .bs{height:240px}
