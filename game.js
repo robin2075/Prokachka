@@ -72,8 +72,3 @@ function vGame(){const h=vBoss2();if(!S.P||ui.fight?.won)return h.replace('<h1>�
  return h.slice(0,i)+`<div class="top"><h1>Игра</h1><span class="note">босс ${Math.min(6,S.cps.length+1)} из 6</span></div>`+vHero()+'<h2 class="sec">Путь героя</h2>'+h.slice(j,h.length-6)+vAch()+'</div>'}
 VW.boss=vGame;vBoss=vGame;
 const _ref2=refresh;refresh=function(s){_ref2(s);try{achCheck()}catch(e){}};
-
-/* ---------- запуск ---------- */
-Store.init();
-boot3d();
-if('serviceWorker'in navigator&&window.PWA)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)toast('Есть обновление: закрой и открой программу')})})).catch(()=>{}));
