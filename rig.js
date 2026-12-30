@@ -323,7 +323,10 @@ function fit(asp){if(!view)return;const tf=Math.tan(12*D2);world.rotation.set(0,
   a-=.07;b+=.05;l-=.09;r+=.09;const cy=(a+b)/2,cx=(l+r)/2,d=Math.max((b-a)/2/tf,(r-l)/2/tf/asp)+Math.min(zz,.45)*.8;const f=v3(cx,0,0).add(v3(0,cy*co,-cy*up));cam.position.copy(f).add(v3(0,up*d,co*d));cam.lookAt(f);cam.aspect=asp;cam.updateProjectionMatrix()}
 function size(){if(!box)return;const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,dpr));R.setSize(w,h,false);render(performance.now())}
 function ease(t){return t*t*(3-2*t)}
-function render(now){if(!cur)return;const T=cur.t||[2.4,.25,1.2,.35],S=T[0]+T[1]+T[2]+T[3];let s=(phase%1)*S,x,ph;if(s<T[0]){x=ease(s/T[0]);ph=0}else if((s-=T[0])<T[1]){x=1;ph=1}else if((s-=T[1])<T[2]){x=1-ease(s/T[2]);ph=2}else{x=0;ph=3}
+/* темп как у живого атлета: опускание ровное и подконтрольное, подъём быстрый с замедлением у верхней точки */
+function ecc(t){return .62*t+.38*ease(t)}
+function con(t){const a=1-Math.pow(1-t,2.3);return .55*a+.45*ease(t)}
+function render(now){if(!cur)return;const T=cur.t||[2.4,.25,1.2,.35],S=T[0]+T[1]+T[2]+T[3];let s=(phase%1)*S,x,ph;const iv=!!cur.inv;if(s<T[0]){x=iv?con(s/T[0]):ecc(s/T[0]);ph=0}else if((s-=T[0])<T[1]){x=1-.012*Math.sin(Math.PI*s/T[1]);ph=1}else if((s-=T[1])<T[2]){x=1-(iv?ecc(s/T[2]):con(s/T[2]));ph=2}else{x=.008*Math.sin(Math.PI*s/T[3]);ph=3}
   const W=pose(at(cur,x));for(const f of cur.up||[])f(W);if(uni)uni.uGlow.value=cur.still?.12:cur.inv?(ph==0?.55:ph==1?.7:.22):(ph==2?.6:ph==1?.45:.2);cb.phase?.(ph,x);if(box)fit(box.clientWidth/box.clientHeight);R.render(scene,cam);return W}
 function ask(){if(!raf&&box)raf=requestAnimationFrame(loop)}
 function loop(now){raf=0;if(!box||document.hidden)return;if(R.soft&&last&&now-last<(cur?.still&&Math.abs(goal-ry)<.003&&now-idle>400?140:58)){raf=requestAnimationFrame(loop);return}const dt=last?Math.min(R.soft?.16:.05,(now-last)/1000):0;last=now;let more=false;if(Math.abs(goal-ry)>.003){ry+=(goal-ry)*Math.min(1,dt*9+.02);more=true}
