@@ -71,12 +71,12 @@ A.ndel=e=>{if(ui.conf!='nd'+e.ts){ui.conf='nd'+e.ts;return draw(top_())}ui.conf=
 /* ---------- кнопка «+»: быстрые записи ---------- */
 V.quick=()=>{const d=S.today,o=day(d),D=`data-day="${d}"`,kg=num(o.w),due=pillDue();return head('Быстро записать')+`
  ${due.length?`<button class="iss warn pdue" data-a="pillall" ${D}><h3>Пора принять: ${due.map(p=>esc(p.n)).join(', ')}</h3><p>Нажми, когда выпьешь.</p></button>`:''}
- <div class="card"><header><h2>Вода</h2><span class="fig">${fmt(num(o.water)/1000,2)}<small> л</small></span></header><div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button class="gh" data-a="water" data-v="250" ${D}>+250</button><button class="gh" data-a="water" data-v="500" ${D}>+500</button><button class="gh" data-a="water" data-v="-250" ${D}>−250</button></div></div>
- <div class="card"><header><h2>Еда</h2><span class="fig">${eat(o).k}<small> ккал</small></span></header><div class="chips">${QF.map(f=>`<button data-a="qf" data-f="${f[0]}" ${D}>${f[1]}</button>`).join('')}</div></div>
+ <div class="card"><header><h2>Вода</h2><span class="fig">${fmt(num(o.water)/1000,2)}<small> л</small></span></header><div class="wb9">${WB().map(v=>`<button class="gh" data-a="water" data-v="${v}" ${D}>+${v} мл</button>`).join('')}</div><button class="gh" data-a="wlast" ${D}${(o.wl||[]).length?'':' disabled'}>Убрать последнее: ${(o.wl||[]).slice(-1)[0]||0} мл</button></div>
+ <div class="card"><header><h2>Еда</h2><span class="fig">${eat(o).k}<small> ккал</small></span></header><div class="chips">${QFA().map(f=>`<button data-a="qf" data-f="${f[0]}" ${D}>${f[1]}</button>`).join('')}</div></div>
  ${pillCard(d)}
  <div class="card"><header><h2>Вес тела</h2><span class="note">${kg?'записан':'не записан'}</span></header>${step(kg||S.kg||0,'wt',D)}</div>
  <div class="two"><button class="gh" data-a="open" data-k="notes">Заметки</button><button class="gh" data-a="open" data-k="meas">Замеры тела</button></div>`};
-function fab(){if($('.fab'))return;const b=document.createElement('button');b.className='fab';b.dataset.a='open';b.dataset.k='quick';b.setAttribute('aria-label','Быстро записать');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';document.body.append(b)}
+function fab(){if(DBS.main?.set?.fab===0){$('.fab')?.remove();return}if($('.fab'))return;const b=document.createElement('button');b.className='fab';b.dataset.a='open';b.dataset.k='quick';b.setAttribute('aria-label','Быстро записать');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';document.body.append(b)}
 
 /* ---------- подробный анализ ---------- */
 function wChart(){const W=S.wt||[];if(W.length<2)return'<p class="note">Нужно хотя бы 2 записи веса. Взвешивайся утром 2–3 раза в неделю.</p>';const L=W.slice(-40),g=S.P?.goal||0,vs=[...L.map(q=>q[1]),g].filter(Boolean),mn=Math.min(...vs)-.5,mx=Math.max(...vs)+.5,n=L.length,X=i=>8+i/(n-1)*284,Y=v=>112-(v-mn)/(mx-mn)*100;

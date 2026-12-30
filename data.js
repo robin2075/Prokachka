@@ -151,6 +151,8 @@ pendlay|Тяга Пендли|bent|pit:82,y:.80,z:-.27|midback|lats,biceps,lowba
  return{id:p[0],n:p[1],t:p[2],o,main:p[4].split(','),sub:p[5]?p[5].split(','):[],eq:p[6],lv:+p[7],s:+p[8],lo,hi,rest:+p[10],inc:+p[11],bw:fl.includes('bw'),heavy:fl.includes('heavy'),uni:fl.includes('uni'),sec:fl.includes('sec'),sum20:fl.includes('sum20'),how:[p[13],p[14],p[15]],bad:p[16]}});
 const BY=Object.fromEntries(DB.map(e=>[e.id,e]));
 const PLAN0={A:{n:'Грудь, плечи, трицепс',ex:['bench','incline','arnold','fly','lateral','ohext']},B:{n:'Спина, задняя дельта, бицепс',ex:['pull','row','pulldown','revfly','curl','hammer']},C:{n:'Ноги, поясница, пресс',ex:['squat','press','legcurl','hyper','legext','calf','legraise']}};
+/* жиры и углеводы (г) для приёмов пищи из MEALS */
+const MF={breakfast:[20,100],shake:[6,81],lunch:[28,92],snack:[22,58],dinner:[24,68]};
 const MEALS=[['breakfast','Завтрак','Овсянка 100 г, банан, арахисовая паста, изюм',650,18],['shake','Шейк','Протеин без лактозы, банан, хлопья 50 г, мёд',500,30],['lunch','Обед','Рис или плов 250 г, мясо 150 г, салат, лепёшка',800,45],['snack','Перекус до зала','Лаваш с курицей, орехи 30 г, фрукт',550,30],['dinner','Ужин','Гречка или картошка 200 г, мясо или рыба 150 г, масло',650,40]];
 const SUPP=[['creatine','Креатин 5 г'],['d3','Витамин D3'],['omega','Омега-3']];
 function motion(e){const o={...e.o};let m;if(o.eq=='db'){delete o.eq;o.eq=[['db']]}if(o.eq=='cable'){o.eq=[['cable',{at:[0,.12,.62],hw:.42}]]}m=MO(e.t,o);return m}

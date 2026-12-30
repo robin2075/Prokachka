@@ -11,6 +11,23 @@ PROGS.f5={n:'Сила 5×5, 3 дня',t:'Мало упражнений, тяжё
  plan:{A:{n:'5×5: присед, жим лёжа, тяга',ex:[['squat',5,5,5],['bench',5,5,5],['bbrow',5,5,5],['legraise',2,10,15]]},
   B:{n:'5×5: присед, жим стоя, становая',ex:[['squat',5,5,5],['ohpstand',5,5,5],['dead',1,5,5],['pull',3,5,8]]}}};
 
+/* программы для зала по уровню: 1 — новичок, 2 — средний, 3 — опытный */
+PROGS.start={n:'Старт в зале, 3 дня',t:'Тренажёры и простые упражнения со свободным весом: учишься технике, мышцы растут уже с первых недель.',days:[0,2,4],
+ plan:{A:{n:'Старт: жим ногами и жим в тренажёре',ex:[['press',3,10,12],['machpress',3,10,12],['pulldown',3,10,12],['legcurl',3,10,12],['lateral',2,12,15],['crunch',2,12,20]]},
+  B:{n:'Старт: присед с гантелью и тяга',ex:[['goblet',3,10,12],['mrow',3,10,12],['ohpmach',3,10,12],['legext',2,12,15],['pushrope',2,12,15],['curlcable',2,12,15],['calf',2,12,15]]},
+  C:{n:'Старт: Смит и наклонный жим',ex:[['smithsq',3,8,12],['incline',3,8,12],['row',3,10,12],['thrust',3,10,12],['facepull',2,12,20],['hammer',2,10,12],['deadbug',2,8,12]]}}};
+PROGS.pplx={n:'Толкай, тяни, ноги, 6 дней',t:'Каждая мышца дважды в неделю большим объёмом. Для тех, кто тренируется регулярно больше года и хорошо восстанавливается.',days:[0,1,2,3,4,5],
+ plan:{A:{n:'Толкай: жим лёжа',ex:[['bench',4,5,8],['incline',3,8,10],['ohpdb',3,8,10],['lateral',4,12,20],['pushrope',3,10,15],['ohext2',2,10,12]]},
+  B:{n:'Тяни: подтягивания',ex:[['pull',4,5,8],['bbrow',3,6,10],['pulldown',3,10,12],['facepull',3,12,20],['curlez',3,8,12],['hammer',2,10,12]]},
+  C:{n:'Ноги: присед',ex:[['squat',4,5,8],['rdl',3,6,10],['press',3,10,12],['lyingcurl',3,10,12],['calf',4,10,15],['legraise',3,10,15]]},
+  D:{n:'Толкай: жим стоя',ex:[['ohpbb',4,5,8],['dbbench',3,8,12],['xover',3,12,15],['latcable',3,12,20],['dips',3,6,12],['skull',2,10,12]]},
+  E:{n:'Тяни: тяга Пендли',ex:[['pendlay',4,5,8],['chinup',3,6,10],['onerow',3,8,12],['revfly',3,12,20],['preacher',3,8,12],['shrugdb',3,10,15]]},
+  F:{n:'Ноги: становая',ex:[['dead',3,3,5],['hack',3,8,12],['bulg',3,8,10],['legcurl',3,10,12],['legext',2,12,15],['calfsit',3,12,20],['ccrunch',3,12,15]]}}};
+Object.assign(PROGS.start,{lv:1,who:'Новичок: первые 3–6 месяцев'});Object.assign(PROGS.fb,{lv:2,who:'Средний: до 2 лет занятий'});Object.assign(PROGS.f5,{lv:2,who:'Средний: хочешь больше силы'});
+Object.assign(PROGS.ul,{lv:2,who:'Средний: ходишь 4 раза в неделю'});Object.assign(PROGS.ppl,{lv:3,who:'Опытный: больше года регулярно'});Object.assign(PROGS.pplx,{lv:3,who:'Опытный: 6 тренировок в неделю'});PROGS.home.hide=1;
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const progMin=k=>{const P=progPlan(k),d=Object.values(P);return Math.round(d.reduce((a,x)=>a+x.ex.reduce((b,s)=>b+s.s*((s.rest||90)+45),0),0)/d.length/60/5)*5+10};
+
 /* ---------- добавки ---------- */
 SUPP.push(['mag','Магний'],['caff','Кофеин'],['multi','Витамины']);
 const SUPT={creatine:'3–5 г каждый день в любое время, запить водой. Самая проверенная добавка для силы и массы. Первые недели вес может прибавить 1 кг за счёт воды в мышцах.',
@@ -21,7 +38,7 @@ const SUPT={creatine:'3–5 г каждый день в любое время, �
  multi:'Нужны, только если еда однообразная. Не замена обычной еде.'};
 const PAIN=[['shoulder','Плечо'],['elbow','Локоть'],['wrist','Запястье'],['neck','Шея'],['back','Поясница'],['knee','Колено']];
 const QFA=()=>[...((DBS.main?.set?.dishes)||[]),...QF];
-const QF=[['eggs','Яйца, 2 шт',140,12],['tvorog','Творог 200 г',240,34],['milk','Молоко 0,5 л',320,16],['kefir','Кефир 0,5 л',250,15],['chicken','Курица 150 г',250,45],['nuts','Орехи 30 г',190,6],['banana','Банан',100,1],['bread','Хлеб, 2 куска',160,5],['rice','Рис 200 г готовый',260,5],['beef','Говядина 150 г',330,40]];
+const QF=[['eggs','Яйца, 2 шт',140,12,10,1],['tvorog','Творог 200 г',240,34,10,6],['milk','Молоко 0,5 л',320,16,16,24],['kefir','Кефир 0,5 л',250,15,12,20],['chicken','Курица 150 г',250,45,7,0],['nuts','Орехи 30 г',190,6,17,5],['banana','Банан',100,1,0,24],['bread','Хлеб, 2 куска',160,5,2,30],['rice','Рис 200 г готовый',260,5,1,57],['beef','Говядина 150 г',330,40,19,0]];
 
 /* ---------- калории, белок, вода ---------- */
 const dow=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
@@ -59,8 +76,8 @@ log=function(d){const h=_log(d),o=day(d),D=`data-day="${d}"`,k1='<div class="car
 A.wb=e=>{const o=day(e.day);dSet(e.day,{[e.k]:o[e.k]==+e.v?0:+e.v})};
 A.pain=e=>{const m={...day(e.day).pain};m[e.p]=m[e.p]?0:1;dSet(e.day,{pain:m})};
 A.tg2=e=>{ui[e.k]=!ui[e.k];hx();refresh();const s=top_();if(s)draw(s)};
-A.qf=e=>{const o=day(e.day),f=QFA().find(q=>q[0]==e.f);if(!f)return;dSet(e.day,{kc:num(o.kc)+f[2],pr:num(o.pr)+f[3],qa:[...(o.qa||[]),f[0]]});buzz();toast(`+${f[2]} ккал, +${f[3]} г белка`)};
-A.qfu=e=>{const o=day(e.day),qa=[...(o.qa||[])],k=qa.pop(),f=QFA().find(q=>q[0]==k);if(!f)return;dSet(e.day,{kc:Math.max(0,num(o.kc)-f[2]),pr:Math.max(0,num(o.pr)-f[3]),qa})};
+A.qf=e=>{const o=day(e.day),f=QFA().find(q=>q[0]==e.f);if(!f)return;dSet(e.day,{kc:num(o.kc)+f[2],pr:num(o.pr)+f[3],ft:num(o.ft)+(+f[4]||0),cb:num(o.cb)+(+f[5]||0),qa:[...(o.qa||[]),f[0]]});buzz();toast(`+${f[2]} ккал · Б ${f[3]} · Ж ${+f[4]||0} · У ${+f[5]||0} г`)};
+A.qfu=e=>{const o=day(e.day),qa=[...(o.qa||[])],k=qa.pop(),f=QFA().find(q=>q[0]==k);if(!f)return;dSet(e.day,{kc:Math.max(0,num(o.kc)-f[2]),pr:Math.max(0,num(o.pr)-f[3]),ft:Math.max(0,num(o.ft)-(+f[4]||0)),cb:Math.max(0,num(o.cb)-(+f[5]||0)),qa})};
 
 /* ---------- тема одной кнопкой ---------- */
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches};

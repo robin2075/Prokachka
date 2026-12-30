@@ -5,7 +5,7 @@ const MON='января февраля марта апреля мая июня �
 const wd=s=>(pd(s).getDay()+6)%7,ru=s=>{const d=pd(s);return d.getDate()+' '+MON[d.getMonth()]};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0},fmt=(n,k=1)=>String(Math.round(n*10**k)/10**k).replace('.',','),pl=(n,a,b,c)=>{n=Math.abs(Math.round(n));const x=n%100,y=n%10;return x>10&&x<20?c:y==1?a:y>1&&y<5?b:c};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const SET0={days:[0,1,3,4],kcal:3000,prot:120,water:2500,sleep:8,glass:250,auto:1,sound:1,vib:1,wake:1,light:1,gym:['bb','db','mach','cable','smith','body'],skin:'#c98f6b',hair:'#15110f',cut:'short',body:'anat',head:'man',soft:0,shorts:'#20262e',trim:'#d9472b',speed:1,q:2,theme:'auto',big:0,accent:'#d93a1c'};
+const SET0={days:[0,1,3,4],kcal:3000,prot:120,water:2500,sleep:8,glass:250,wb:[100,250,500],fab:1,fat:0,carb:0,auto:1,sound:1,vib:1,wake:1,light:1,gym:['bb','db','mach','cable','smith','body'],skin:'#c98f6b',hair:'#15110f',cut:'short',body:'anat',head:'man',soft:0,shorts:'#20262e',trim:'#d9472b',speed:1,q:2,theme:'auto',big:0,accent:'#d93a1c'};
 const mkPlan=()=>{const o={};for(const d in PLAN0)o[d]={n:PLAN0[d].n,ex:PLAN0[d].ex.map(slot)};return o};
 function slot(id){const e=EX(id);return{id,s:e.s,lo:e.lo,hi:e.hi,rest:e.rest,inc:e.inc}}
 const EX=id=>BY[id]||(DBS.main?.custom||[]).map(c=>({...BY[c.base],...c,cust:1})).find(c=>c.id===id)||{...BY.bench,id,n:'Упражнение удалено',gone:1};
@@ -38,7 +38,10 @@ function calc(){
   S.bmi=P?S.kg/((P.h||168)/100)**2:0;S.mus=P?cl(bmiT(S.kg,P.h)*.85+.15*Math.min(1,S.hl/15),-.35,1):0;S.musG=P?cl(bmiT(P.goal,P.h)*.85+.15,-.35,1):1;return S}
 const bmiT=(kg,h)=>cl((kg/((h||168)/100)**2-20.5)/5,-.35,1);
 const sleepH=o=>{if(!o.bed||!o.wake)return 0;const t=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};let m=t(o.wake)-t(o.bed);if(m<=0)m+=1440;return m/60};
-const eat=o=>{let k=num(o.kc),p=num(o.pr),n=0;for(const m of MEALS)if(o.meals?.[m[0]]){k+=m[3];p+=m[4];n++}return{k,p,n}};
+const eat=o=>{let k=num(o.kc),p=num(o.pr),f=num(o.ft),c=num(o.cb),n=0;for(const m of MEALS)if(o.meals?.[m[0]]){k+=m[3];p+=m[4];f+=(MF[m[0]]||[0,0])[0];c+=(MF[m[0]]||[0,0])[1];n++}return{k,p,f:Math.round(f),c:Math.round(c),n}};
+/* цели БЖУ: белок из настроек, жиры 0,9 г на кг (не меньше 50 г), углеводы добирают калории */
+const MAC=()=>{const P=S.set.prot,F=S.set.fat||Math.max(50,Math.round((S.kg||60)*.9)),C=S.set.carb||Math.max(0,Math.round((S.set.kcal-4*P-9*F)/4));return{P,F,C}};
+const WB=()=>{const w=(S.set.wb||[]).map(Number).filter(x=>x>0&&x<=3000);return w.length==3?w:[100,250,500]};
 const logged=o=>!!(o.meals&&Object.values(o.meals).some(Boolean)||num(o.kc));
 /* план тренировок: по дням недели или «через день» (считаем от последней тренировки) */
 function lastWk(d,eq){const T=S.wdts||[];let r=null;for(const t of T){if(eq?t<=d:t<d)r=t;else break}return r}

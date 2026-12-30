@@ -310,3 +310,22 @@ body::before{background:var(--stage)}
 #app{padding-bottom:calc(160px + var(--sab))}
 .fab{transition:transform .25s,opacity .25s}
 .fab.hid9{opacity:0;transform:translateY(24px) scale(.8);pointer-events:none}
+/* v11: вода в мл, БЖУ, иконки сверху меньше */
+.wb9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wb9 .go.sm,.wb9 .gh{padding-inline:4px;white-space:nowrap;font-size:15px}
+.wi9 input{text-align:center}
+.mac9{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}
+.m9{display:grid;gap:3px;min-width:0}
+.m9 span{font-size:13px;color:var(--mut,#8a8fb0)}
+.m9 b{font-size:17px;white-space:nowrap}
+.m9 b small{font-size:12px;font-weight:500}
+.m9 i{display:block;height:6px;border-radius:4px;background:var(--line,#0002);overflow:hidden}
+.m9 u{display:block;height:100%;border-radius:4px;text-decoration:none}
+.m9.p u{background:#7c6cff}.m9.f u{background:#f0a000}.m9.c u{background:#5b8def}
+.meal small+small{opacity:.8}
+.hd .icon,.top .icon{width:36px;height:36px}
+.hd .icon svg,.top .icon svg{width:18px;height:18px}
+.hero .hd h1{font-size:clamp(26px,7.4vw,34px)}
+.top h1{font-size:clamp(26px,7.6vw,34px)}
+.sw9{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;border:1.5px solid var(--line,#0002);color:inherit}
+.st9{font-size:14px}.st9 b{color:#f0a000;letter-spacing:1px;font-size:15px}
