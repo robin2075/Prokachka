@@ -106,4 +106,5 @@ Store.init();
 boot3d();
 fab();
 setInterval(()=>{if(document.hidden||!DBS.main?.p)return;if(ui.tab=='home'&&!ui.sheets.length){const h=$('#home');if(h)h.dataset.sig='';refresh(true)}},60000);
+if('serviceWorker'in navigator&&window.PWA){let rl=0;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})})}
 if('serviceWorker'in navigator&&window.PWA)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state=='installed'&&navigator.serviceWorker.controller)toast('Есть обновление: закрой и открой программу')})})).catch(()=>{}));
