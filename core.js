@@ -34,7 +34,9 @@ function calc(){
   const L=Object.keys(S.plan),lw=ws[ws.length-1];S.next=lw&&L.includes(lw.day)?L[(L.indexOf(lw.day)+1)%L.length]:L[0];
   S.wt=[];for(const k in DBS)if(k[1]=='_')for(const d in DBS[k].days){const v=num(DBS[k].days[d].w);if(v)S.wt.push([d,v])}S.wt.sort((a,b)=>a[0]<b[0]?-1:1);S.kg=S.wt.length?S.wt[S.wt.length-1][1]:P?.w0||53;
   S.cps=(M?.cps||[]).filter(c=>c.cycle==(P?.cycle||1));
-  S.mus=P?cl(.5*cl((S.kg-P.w0)/Math.max(1,P.goal-P.w0),0,1)+.5*Math.min(1,S.hl/15),0,1):0;return S}
+  /* телосложение персонажа по твоему росту и весу (ИМТ): 18,8 — худощавый, 25 — плотный и мускулистый */
+  S.bmi=P?S.kg/((P.h||168)/100)**2:0;S.mus=P?cl(bmiT(S.kg,P.h)*.85+.15*Math.min(1,S.hl/15),-.35,1):0;S.musG=P?cl(bmiT(P.goal,P.h)*.85+.15,-.35,1):1;return S}
+const bmiT=(kg,h)=>cl((kg/((h||168)/100)**2-20.5)/5,-.35,1);
 const sleepH=o=>{if(!o.bed||!o.wake)return 0;const t=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};let m=t(o.wake)-t(o.bed);if(m<=0)m+=1440;return m/60};
 const eat=o=>{let k=num(o.kc),p=num(o.pr),n=0;for(const m of MEALS)if(o.meals?.[m[0]]){k+=m[3];p+=m[4];n++}return{k,p,n}};
 const logged=o=>!!(o.meals&&Object.values(o.meals).some(Boolean)||num(o.kc));
