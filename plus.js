@@ -20,13 +20,14 @@ const SUPT={creatine:'3–5 г каждый день в любое время, �
  caff:'Кофе или кофеин за 30–60 минут до тренировки даёт больше сил. Не позже 16:00, иначе хуже сон.',
  multi:'Нужны, только если еда однообразная. Не замена обычной еде.'};
 const PAIN=[['shoulder','Плечо'],['elbow','Локоть'],['wrist','Запястье'],['neck','Шея'],['back','Поясница'],['knee','Колено']];
+const QFA=()=>[...((DBS.main?.set?.dishes)||[]),...QF];
 const QF=[['eggs','Яйца, 2 шт',140,12],['tvorog','Творог 200 г',240,34],['milk','Молоко 0,5 л',320,16],['kefir','Кефир 0,5 л',250,15],['chicken','Курица 150 г',250,45],['nuts','Орехи 30 г',190,6],['banana','Банан',100,1],['bread','Хлеб, 2 куска',160,5],['rice','Рис 200 г готовый',260,5],['beef','Говядина 150 г',330,40]];
 
 /* ---------- калории, белок, вода ---------- */
 const dow=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
-const trainDay=d=>!!S.byD?.[d]?.length||S.set.days.includes(dow(d));
+const trainDay=d=>!!S.byD?.[d]?.length||isPlan(d);
 function wTrend(){const p=[];for(let i=0;i<22;i++){const d=addD(S.today,-i),w=num(day(d).w);if(w)p.push([-i,w])}if(p.length<3||p[0][0]-p[p.length-1][0]<10)return null;const n=p.length,mx=p.reduce((a,q)=>a+q[0],0)/n,my=p.reduce((a,q)=>a+q[1],0)/n;let a=0,b=0;for(const[x,y]of p){a+=(x-mx)*(y-my);b+=(x-mx)**2}return b?a/b*7:null}
-function kcalPlan(){const P=S.P||{h:168,age:22,goal:65},kg=S.kg||60,bmr=10*kg+6.25*(P.h||168)-5*(P.age||22)+5,n=S.set.days.length,af=[1.25,1.3,1.38,1.45,1.52,1.6,1.68,1.75][n]||1.5,gain=(P.goal||kg)>kg+.5?1:(P.goal||kg)<kg-.5?-1:0,sur=gain>0?400:gain<0?-400:100,t=wTrend();let fix=0;
+function kcalPlan(){const P=S.P||{h:168,age:22,goal:65},kg=S.kg||60,bmr=10*kg+6.25*(P.h||168)-5*(P.age||22)+5,n=Math.round(perWk()),af=[1.25,1.3,1.38,1.45,1.52,1.6,1.68,1.75][n]||1.5,gain=(P.goal||kg)>kg+.5?1:(P.goal||kg)<kg-.5?-1:0,sur=gain>0?400:gain<0?-400:100,t=wTrend();let fix=0;
  if(t!=null&&gain>0){if(t<.15)fix=200;else if(t>.6)fix=-150}if(t!=null&&gain<0){if(t>-.2)fix=-150;else if(t<-.8)fix=150}
  const k=Math.round((bmr*af+sur+fix)/50)*50,p=Math.round(kg*2/5)*5,w=Math.round((kg*35+250)/250)*250;return{k,p,w,bmr:Math.round(bmr),af,n,sur,fix,t}}
 autoKcal=()=>kcalPlan().k;
@@ -47,7 +48,7 @@ const wrow=(t,k,L,o,D,a='wb')=>`<div class="wbr"><span>${t}</span><div class="se
 function drinkCard(o,D,d){const tr=trainDay(d),need=S.set.water+(tr?500:0);return`<div class="card"><header><h2>Что пить</h2><button class="lnk" data-a="tg2" data-k="drink">${ui.drink?'Скрыть':'Подробно'}</button></header><p>Цель сегодня ${fmt(need/1000)} л${tr?': день тренировки, плюс 0,5 л к обычной норме':''}. ${num(o.water)>=need?'Норма выпита.':`Осталось ${fmt(Math.max(0,need-num(o.water))/1000,2)} л.`}</p>${ui.drink?`<ul class="tips"><li>Утром стакан воды сразу после сна.</li><li>За 1–2 часа до тренировки 400–500 мл.</li><li>Во время тренировки по 150–250 мл каждые 15–20 минут.</li><li>После тренировки 500 мл и еда с белком в течение 1–2 часов. Молоко и кефир дают и воду, и белок.</li><li>Чай и кофе можно 2–3 чашки в день, кофе не позже 16:00.</li><li>Сладкую газировку и энергетики лучше убрать: калории без пользы и хуже сон.</li><li>В жару пей на 0,5–1 л больше. Светлая моча значит, что воды хватает.</li></ul>`:''}</div>`}
 function foodPlus(o,D){const q=kcalPlan(),dk=q.k-S.set.kcal,qa=o.qa||[],cnt={};qa.forEach(k=>cnt[k]=(cnt[k]||0)+1);
  const why=`Обмен веществ ${q.bmr} ккал × ${String(q.af).replace('.',',')} за ${q.n} ${pl(q.n,'тренировку','тренировки','тренировок')} в неделю ${q.sur>=0?'+':'−'} ${Math.abs(q.sur)} на ${q.sur>100?'набор':q.sur<0?'похудение':'запас'}${q.t!=null?`. Вес за 3 недели ${q.t>=0?'+':'−'}${fmt(Math.abs(q.t),2)} кг в неделю${q.fix?`, поэтому ${q.fix>0?'добавил':'убрал'} ${Math.abs(q.fix)} ккал`:', темп хороший'}`:'. Записывай вес 2–3 раза в неделю, и я подстрою калории под темп'}.`;
- return`<div class="card"><header><h2>Быстро добавить еду</h2>${qa.length?`<button class="lnk" data-a="qfu" ${D}>Отменить</button>`:''}</header><div class="chips">${QF.map(f=>`<button data-a="qf" data-f="${f[0]}" ${D} aria-pressed="${!!cnt[f[0]]}">${f[1]}${cnt[f[0]]>1?' ×'+cnt[f[0]]:''}<small> ${f[2]}</small></button>`).join('')}</div>
+ return`<div class="card"><header><h2>Быстро добавить еду</h2>${qa.length?`<button class="lnk" data-a="qfu" ${D}>Отменить</button>`:''}</header><div class="chips">${QFA().map(f=>`<button data-a="qf" data-f="${f[0]}" ${D} aria-pressed="${!!cnt[f[0]]}">${f[1]}${cnt[f[0]]>1?' ×'+cnt[f[0]]:''}<small> ${f[2]}</small></button>`).join('')}</div>
  <p class="note">Советую ${q.k} ккал и ${q.p} г белка в день. ${why}</p>${Math.abs(dk)>=100||Math.abs(q.p-S.set.prot)>=10?`<button class="gh" data-a="autok">Поставить ${q.k} ккал и ${q.p} г белка</button>`:''}</div>`}
 function wellCard(o,D){return`<div class="card"><h2>Самочувствие</h2>${wrow('Настроение','mood',['Плохо','Так себе','Норм','Хорошо','Отлично'],o,D)}${wrow('Энергия','en',['Нет сил','Мало','Норм','Бодро','Огонь'],o,D)}${wrow('Как спал','sq',['Ужасно','Плохо','Норм','Хорошо','Отлично'],o,D)}${wrow('Мышцы болят','sore',['Нет','Слегка','Сильно'],o,D)}${wrow('Стресс','str',['Низкий','Средний','Высокий'],o,D)}
  <div class="wbr"><span>Где-то болит</span><div class="chips">${PAIN.map(p=>`<button data-a="pain" data-p="${p[0]}" ${D} aria-pressed="${!!o.pain?.[p[0]]}">${p[1]}</button>`).join('')}</div></div><label>Заметка<input id="nt" data-c="note" ${D} value="${esc(o.note||'')}" placeholder="например, болело плечо на жиме"></label></div>`}
@@ -58,8 +59,8 @@ log=function(d){const h=_log(d),o=day(d),D=`data-day="${d}"`,k1='<div class="car
 A.wb=e=>{const o=day(e.day);dSet(e.day,{[e.k]:o[e.k]==+e.v?0:+e.v})};
 A.pain=e=>{const m={...day(e.day).pain};m[e.p]=m[e.p]?0:1;dSet(e.day,{pain:m})};
 A.tg2=e=>{ui[e.k]=!ui[e.k];hx();refresh();const s=top_();if(s)draw(s)};
-A.qf=e=>{const o=day(e.day),f=QF.find(q=>q[0]==e.f);if(!f)return;dSet(e.day,{kc:num(o.kc)+f[2],pr:num(o.pr)+f[3],qa:[...(o.qa||[]),f[0]]});buzz();toast(`+${f[2]} ккал, +${f[3]} г белка`)};
-A.qfu=e=>{const o=day(e.day),qa=[...(o.qa||[])],k=qa.pop(),f=QF.find(q=>q[0]==k);if(!f)return;dSet(e.day,{kc:Math.max(0,num(o.kc)-f[2]),pr:Math.max(0,num(o.pr)-f[3]),qa})};
+A.qf=e=>{const o=day(e.day),f=QFA().find(q=>q[0]==e.f);if(!f)return;dSet(e.day,{kc:num(o.kc)+f[2],pr:num(o.pr)+f[3],qa:[...(o.qa||[]),f[0]]});buzz();toast(`+${f[2]} ккал, +${f[3]} г белка`)};
+A.qfu=e=>{const o=day(e.day),qa=[...(o.qa||[])],k=qa.pop(),f=QFA().find(q=>q[0]==k);if(!f)return;dSet(e.day,{kc:Math.max(0,num(o.kc)-f[2]),pr:Math.max(0,num(o.pr)-f[3]),qa})};
 
 /* ---------- тема одной кнопкой ---------- */
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme: dark)').matches};
@@ -121,7 +122,7 @@ kb=function(b,k=1,at=''){const u=++MUID,n=b.n,x=k<.99,y=k<.6,z=k<.3,c2=b.c2||b.c
  return`<svg class="mon m${n}${z?' dn':''}" viewBox="0 0 240 260" ${at||''} role="img" aria-label="Босс ${esc(b.name)}"><defs><radialGradient id="gw${u}" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="${c2}" stop-opacity=".45"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient><filter id="gy${u}"><feColorMatrix type="saturate" values="0.15"/></filter></defs><circle cx="120" cy="132" r="118" fill="url(#gw${u})" class="glw"/><g class="mb"><image href="bosses/b${n}.webp" x="${bx}" y="${by}" width="${bw}" height="${bh}" preserveAspectRatio="xMidYMid meet"${z?` filter="url(#gy${u})" opacity=".75"`:''}/>${crack}</g>${z?`<g class="mst" fill="#ffd45e" font-size="22"><text x="74" y="40">★</text><text x="150" y="30">★</text><text x="112" y="18">★</text></g>`:''}</svg>`};
 
 /* ---------- карта пути ---------- */
-function bmap(){const P=S.P;if(!P)return'';const n=S.cps.length,need=Math.max(2,2*S.set.days.length),k=Math.min(need,12),SW=250,H=236,W=SW*6+30,Y=x=>124+44*Math.sin(x/68);
+function bmap(){const P=S.P;if(!P)return'';const n=S.cps.length,need=Math.max(2,Math.round(2*perWk())),k=Math.min(need,12),SW=250,H=236,W=SW*6+30,Y=x=>124+44*Math.sin(x/68);
  let bg='',dots='',bs='',lab='',pos=null;
  for(let i=0;i<6;i++){const x0=15+i*SW,a=addD(P.start,14*i),zd=addD(a,14),c=S.ws.filter(w=>w.d>=a&&w.d<zd).length,f=Math.min(k,Math.round(c*k/need)),st=i<n?'done':i==n?'cur':'lock',B=BOSS[i];
   bg+=`<rect x="${x0+5}" y="10" width="${SW-10}" height="${H-20}" rx="28" fill="${B.c}" opacity="${st=='lock'?.07:st=='cur'?.22:.14}"/>`;

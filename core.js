@@ -30,7 +30,7 @@ function calc(){
       const b=best(e,x),h=hist[x.id]??=[];if(b){const L=h[h.length-1],mx=Math.max(0,...h.map(q=>q.v));if(!L)pr.push(.7);else{const g=b.v/L.v-1;pr.push(g>.004?1:g>-.004?.45:.12);if(g>.004)w.up.push(x.id);if(g<-.03)w.dn.push(x.id)}if(mx&&b.v>mx*1.004){w.rec.push(x.id);e.main.forEach(m=>xp[m]+=30);tot+=30}h.push({...b,d:w.d,ts:w.ts})}else pr.push(.45)}
     w.done=done;w.plan=plan;let p=avg(pr);if(lt)p=Math.max(p,.72);w.score=Math.round(100*(.45*Math.min(1,plan?done/plan:0)+.55*p));w.g=w.score>=76?'good':w.score>=55?'ok':'weak';w.xp=done*10+w.rec.length*30;tot+=done*10}
   S.xp=xp;S.hist=hist;S.lastD=lastD;S.tot=tot;S.hl=Math.floor(Math.sqrt(tot/70));S.hp=(tot-70*S.hl**2)/(70*(2*S.hl+1));S.rank=S.hl<3?'Новичок':S.hl<6?'Боец':S.hl<9?'Атлет':S.hl<13?'Зверь':'Легенда';
-  S.byD={};for(const w of ws)(S.byD[w.d]??=[]).push(w);
+  S.byD={};for(const w of ws)(S.byD[w.d]??=[]).push(w);S.wdts=Object.keys(S.byD).sort();
   const L=Object.keys(S.plan),lw=ws[ws.length-1];S.next=lw&&L.includes(lw.day)?L[(L.indexOf(lw.day)+1)%L.length]:L[0];
   S.wt=[];for(const k in DBS)if(k[1]=='_')for(const d in DBS[k].days){const v=num(DBS[k].days[d].w);if(v)S.wt.push([d,v])}S.wt.sort((a,b)=>a[0]<b[0]?-1:1);S.kg=S.wt.length?S.wt[S.wt.length-1][1]:P?.w0||53;
   S.cps=(M?.cps||[]).filter(c=>c.cycle==(P?.cycle||1));
@@ -40,7 +40,14 @@ const bmiT=(kg,h)=>cl((kg/((h||168)/100)**2-20.5)/5,-.35,1);
 const sleepH=o=>{if(!o.bed||!o.wake)return 0;const t=s=>{const[a,b]=s.split(':').map(Number);return a*60+b};let m=t(o.wake)-t(o.bed);if(m<=0)m+=1440;return m/60};
 const eat=o=>{let k=num(o.kc),p=num(o.pr),n=0;for(const m of MEALS)if(o.meals?.[m[0]]){k+=m[3];p+=m[4];n++}return{k,p,n}};
 const logged=o=>!!(o.meals&&Object.values(o.meals).some(Boolean)||num(o.kc));
-function dstat(d){const o=day(d),w=S.byD[d];if(w)return w.reduce((a,b)=>a.score>b.score?a:b).g;if(!S.P||d<S.P.start)return'';if(o.mark)return o.mark;const pln=S.set.days.includes(wd(d));if(d>S.today)return pln?'plan':'';if(d==S.today)return pln?'today':'rest';return pln?'miss':'rest'}
+/* план тренировок: по дням недели или «через день» (считаем от последней тренировки) */
+function lastWk(d,eq){const T=S.wdts||[];let r=null;for(const t of T){if(eq?t<=d:t<d)r=t;else break}return r}
+function altNext(){const lw=lastWk(S.today,1),a=S.set.altD;let n=a&&(!lw||a>lw)?a:lw?addD(lw,2):S.today;if(n<S.today)n=S.today;return n}
+function isPlan(d){if(!S.set.alt)return S.set.days.includes(wd(d));
+  if(d>=S.today){const n=altNext(),k=diff(n,d);return k>=0&&k%2==0}
+  const lp=lastWk(d),a=S.set.altD;if(a&&a<=d&&(!lp||a>lp)){return diff(a,d)%2==0}if(lp){const k=diff(lp,d);return k>=2&&k%2==0}return diff(S.P?.start||d,d)%2==0}
+const perWk=()=>S.set.alt?3.5:S.set.days.length;
+function dstat(d){const o=day(d),w=S.byD[d];if(w)return w.reduce((a,b)=>a.score>b.score?a:b).g;if(!S.P||d<S.P.start)return'';if(o.mark)return o.mark;const pln=isPlan(d);if(d>S.today)return pln?'plan':'';if(d==S.today)return pln?'today':'rest';return pln?'miss':'rest'}
 const ST={good:['Хороший прогресс','#7c6cff'],ok:['Обычная тренировка','#5b8def'],weak:['Слабая тренировка','#e0a21b'],miss:['Пропуск','#d93a1c'],rest:['Отдых','#8fa8aa'],sick:['Болел','#8a63c4'],plan:['Запланировано',''],today:['Сегодня тренировка','']};
 /* примерный стартовый вес: доля от максимума в жиме (b) или приседе (q), с запасом */
 const EST={incline:['b',.25],inclinebb:['b',.72],dbbench:['b',.3],neubench:['b',.28],decline:['b',.85],smithinc:['b',.6],machpress:['b',.65],fly:['b',.45],dbfly:['b',.13],incfly:['b',.12],xover:['b',.2],arnold:['b',.15],ohpdb:['b',.19],ohpneu:['b',.19],ohpbb:['b',.5],ohpstand:['b',.45],ohpmach:['b',.45],ohpsm:['b',.45],lateral:['b',.08],latmach:['b',.25],frontdb:['b',.09],revfly:['b',.28],reardb:['b',.08],facepull:['b',.3],ohext:['b',.12],ohext2:['b',.25],ohrope:['b',.3],pushrope:['b',.35],pushbar:['b',.42],skull:['b',.38],closebench:['b',.7],row:['b',.65],rowwide:['b',.6],mrow:['b',.6],chestrow:['b',.22],onerow:['b',.32],bbrow:['b',.65],dbrow2:['b',.24],tbar:['b',.5],pulldown:['b',.68],pdwide:['b',.65],pdsup:['b',.68],pullover:['b',.35],curl:['b',.13],curldb:['b',.16],curlez:['b',.38],preacher:['b',.33],hammer:['b',.17],curlcable:['b',.35],conc:['b',.14],front:['q',.65],goblet:['q',.25],smithsq:['q',.7],hack:['q',.7],press:['q',1.1],bulg:['q',.12],splitsq:['q',.13],lunge:['q',.12],stepup:['q',.11],legext:['q',.4],legcurl:['q',.36],lyingcurl:['q',.33],rdl:['q',.6],rdldb:['q',.22],thrust:['q',.8],calf:['q',.6],calfdb:['q',.2],calfsit:['q',.35],shrugdb:['b',.35],dead:['q',.9]};
@@ -54,7 +61,7 @@ function range(n){const a=[],from=S.P&&addD(S.today,-n+1)<S.P.start?S.P.start:ad
 /* ---- разбор ошибок ---- */
 function analyse(n=14){
   const R=[],A=(k,w,t,x,fix,act)=>R.push({k,w,t,x,fix,act}),ds=range(n),O=ds.map(day),past=ds.filter(d=>d<S.today||S.byD[d]);if(!S.P)return{R,m:{}};
-  const ws=S.ws.filter(w=>w.d>=ds[0]),plan=ds.filter(d=>S.set.days.includes(wd(d))&&(d<S.today||S.byD[d])&&!['sick','rest'].includes(day(d).mark)).length,done=ws.length,m={ds,plan,done};
+  const ws=S.ws.filter(w=>w.d>=ds[0]),plan=ds.filter(d=>isPlan(d)&&(d<S.today||S.byD[d])&&!['sick','rest'].includes(day(d).mark)).length,done=ws.length,m={ds,plan,done};
   // посещаемость
   if(plan>=2){const q=done/plan,mi=ds.filter(d=>dstat(d)=='miss');if(q<.7)A('bad',95,`Пропуски: ${done} из ${plan} тренировок`,'Это главная причина, почему масса не растёт: мышцы не получают нагрузку вовремя.','Не хочется идти — сделай только 2 первых упражнения, это 25 минут.');else if(q<.95)A('warn',60,`${done} из ${plan} тренировок`,'Почти по плану, но один пропуск уже сдвигает всю неделю.','Пропустил день — сделай ту же тренировку завтра, не жди понедельника.');else A('good',40,`Все тренировки на месте: ${done} из ${plan}`,'Регулярность даёт больше, чем любая программа.','');
     const c={};range(56).filter(d=>dstat(d)=='miss').forEach(d=>c[wd(d)]=(c[wd(d)]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]>=2)A('warn',50,`Чаще всего ты пропускаешь ${WDA[top[0]]}`,`За последние недели — ${top[1]} ${pl(top[1],'раз','раза','раз')}.`,'Перенеси этот день в расписании на удобный.',['Открыть расписание','settings'])}
@@ -101,7 +108,7 @@ function dayNote(d){const o=day(d),w=S.byD[d]?.[0],s=dstat(d),h=sleepH(o),e=eat(
 /* ---- босс ---- */
 const BOSS=[['Лень',16,'#f0b52e'],['Пропуск',20,'#8a63c4'],['Недоед',24,'#46a35c'],['Плато',28,'#ef7d2b'],['Отмазка',32,'#d8402f'],['Старый я',40,'#dfe5e2']].map((b,i)=>({n:i+1,name:b[0],kg:b[1],c:b[2],hp:50+i*5}));
 const SG=[['push','Удар жимами',['chest','chest_up','delt_f'],'bench'],['pull','Удар тягами',['lats','midback'],'pull'],['legs','Удар ногами',['quads','hams','glutes'],'squat']];
-function attacks(kg){const lc=S.cps[S.cps.length-1],P=S.P,ts=lc?lc.ts:P.ts,d0=lc?lc.d:P.start,rw=lc?lc.w:P.w0,win=S.ws.filter(w=>w.ts>ts),need=2*S.set.days.length,out=[];
+function attacks(kg){const lc=S.cps[S.cps.length-1],P=S.P,ts=lc?lc.ts:P.ts,d0=lc?lc.d:P.start,rw=lc?lc.w:P.w0,win=S.ws.filter(w=>w.ts>ts),need=Math.round(2*perWk()),out=[];
   out.push({id:'days',n:'Удар дисциплиной',d:Math.round(25*Math.min(1,win.length/need)),max:25,t:`${win.length} из ${need} тренировок`,tip:'Не пропускай: короткая тренировка тоже считается.'});
   const g=kg?kg-rw:0;out.push({id:'weight',n:'Удар массой',d:!kg?0:g>=1.7?12:g>=.5?20:g>=.2?10:0,max:20,t:kg?`${fmt(rw)} → ${fmt(kg)} кг`:'Впиши сегодняшний вес.',tip:'Добавь 300 ккал в день.'});
   for(const[id,n,ms,b0]of SG){let bst=null;for(const k in S.hist){const e=EX(k);if(!e.main.some(m=>ms.includes(m)))continue;const h=S.hist[k],a=h.filter(q=>q.ts>ts),p=h.filter(q=>q.ts<=ts);if(!a.length)continue;const A=a.reduce((x,y)=>y.v>x.v?y:x);let B=p.length?p.reduce((x,y)=>y.v>x.v?y:x):null;if(!B&&k==b0&&P.ref?.[b0])B={...P.ref[b0],v:e1(e,P.ref[b0].w,P.ref[b0].r)};const r=B&&B.v?A.v/B.v-1:null;if(!bst||(r??-1)>(bst.r??-1))bst={r,e,A,B}}

@@ -290,3 +290,15 @@ body::before{background:var(--stage)}
 .arena .mon .mb{transform-origin:120px 132px}
 @keyframes bob{50%{transform:translateY(-4px) scale(1.015)}}
 .arena .bs{height:240px}
+
+/* v9: экран «Сегодня» */
+.lay9{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:8px}
+.lay9.d9{grid-template-columns:minmax(0,1fr) auto}
+.lay9 .icon{width:40px;height:40px;font-size:18px;border:1.5px solid var(--line);border-radius:12px}
+.lay9 .icon:disabled{opacity:.3}
+.ck9{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);color:transparent;font-weight:800}
+.ck9[aria-pressed=true]{background:var(--acc2,#7c6cff);border-color:var(--acc2,#7c6cff);color:#fff}
+.clr9{font-size:14px;color:var(--mute);margin-left:auto}
+.card>header .clr9+*{margin-left:0}
+.undo9{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sab));z-index:30;background:var(--stage);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(11,14,34,.35);animation:up9 .25s ease-out}
+@keyframes up9{from{transform:translate(-50%,16px);opacity:0}}

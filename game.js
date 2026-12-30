@@ -13,7 +13,7 @@ function stats(){const ws=S.ws,rec=ws.reduce((a,w)=>a+(w.rec?.length||0),0),sets
  const L=[['str','Сила',rec*14+Object.keys(S.hist).length*3,'Рекорды в весах и повторах'],['end','Выносливость',sets*2,'Все сделанные подходы'],['dis','Дисциплина',ws.length*12+wk.best*25,'Тренировки по плану без пропусков'],['reg','Режим',reg,'Сон, вода, еда и белок по норме'],['mas','Масса',Math.round(gain*60)+((DBS.main?.meas||[]).length*10),'Прибавка веса и замеры тела']];
  return L.map(([k,n,p,t])=>({k,n,p,t,l:STL(p),f:STP(p)}))}
 /* недели подряд, когда все тренировки по плану сделаны */
-function weeksOk(){const P=S.P;if(!P)return{cur:0,best:0};const need=S.set.days.length,n=Math.max(0,Math.floor(diff(P.start,S.today)/7));let cur=0,best=0,run=0;
+function weeksOk(){const P=S.P;if(!P)return{cur:0,best:0};const need=Math.floor(perWk()),n=Math.max(0,Math.floor(diff(P.start,S.today)/7));let cur=0,best=0,run=0;
  for(let i=0;i<n;i++){const a=addD(P.start,7*i),b=addD(a,7),c=S.ws.filter(w=>w.d>=a&&w.d<b).length;if(c>=need){run++;best=Math.max(best,run)}else run=0}cur=run;
  const a=addD(P.start,7*n),c=S.ws.filter(w=>w.d>=a).length;if(c>=need){cur++;best=Math.max(best,cur)}return{cur,best,now:c,need}}
 /* дни подряд, когда записаны вода и еда */
