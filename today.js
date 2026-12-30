@@ -32,3 +32,7 @@ A.lay9h=e=>{const{hide}=LAY9();set({hide:hide.includes(e.k)?hide.filter(x=>x!=e.
 A.lay9r=()=>{set({order:CARD9.map(c=>c[0]),hide:[]});redraw9()};
 A.dish9a=()=>{const n=($('#d9n')?.value||'').trim(),k=Math.round(num($('#d9k')?.value)),p=Math.round(num($('#d9p')?.value)*10)/10;if(!n)return toast('Напиши название блюда');if(!k)return toast('Напиши калории');set({dishes:[...(S.set.dishes||[]),['u'+Date.now().toString(36),n,k,p]]});toast('Блюдо добавлено');redraw9()};
 A.dish9d=e=>{const D=[...(S.set.dishes||[])];D.splice(+e.i,1);set({dishes:D});redraw9()};
+/* v10: кнопка «+» прячется, пока листаешь или вводишь число, и возвращается через секунду */
+(()=>{let t;const fb=()=>document.querySelector('.fab'),hide=()=>{const b=fb();if(b)b.classList.add('hid9')},show=()=>{const b=fb();if(b&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))b.classList.remove('hid9')};
+ const app=document.getElementById('app')||window;app.addEventListener('scroll',()=>{hide();clearTimeout(t);t=setTimeout(show,900)},{passive:true});
+ document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))hide()});document.addEventListener('focusout',()=>{clearTimeout(t);t=setTimeout(show,400)})})();

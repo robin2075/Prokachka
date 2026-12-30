@@ -302,3 +302,11 @@ body::before{background:var(--stage)}
 .card>header .clr9+*{margin-left:0}
 .undo9{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sab));z-index:30;background:var(--stage);color:#fff;border-radius:99px;padding:11px 20px;font-weight:700;font-size:15px;box-shadow:0 8px 24px rgba(11,14,34,.35);animation:up9 .25s ease-out}
 @keyframes up9{from{transform:translate(-50%,16px);opacity:0}}
+/* v10: босс целиком над полоской здоровья; кнопка «+» не закрывает поля */
+.arena .bs{height:240px;min-height:0;overflow:visible}
+.arena .bs>svg.mon{height:240px;width:auto;max-width:100%;max-height:240px;display:block;margin:0 auto}
+.win .tro>svg{height:150px;width:auto;max-width:100%;display:block;margin:0 auto}
+.arena .hpb{position:relative;z-index:2}
+#app{padding-bottom:calc(160px + var(--sab))}
+.fab{transition:transform .25s,opacity .25s}
+.fab.hid9{opacity:0;transform:translateY(24px) scale(.8);pointer-events:none}
