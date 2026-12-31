@@ -23,8 +23,11 @@ PROGS.pplx={n:'Толкай, тяни, ноги, 6 дней',t:'Каждая м�
   D:{n:'Толкай: жим стоя',ex:[['ohpbb',4,5,8],['dbbench',3,8,12],['xover',3,12,15],['latcable',3,12,20],['dips',3,6,12],['skull',2,10,12]]},
   E:{n:'Тяни: тяга Пендли',ex:[['pendlay',4,5,8],['chinup',3,6,10],['onerow',3,8,12],['revfly',3,12,20],['preacher',3,8,12],['shrugdb',3,10,15]]},
   F:{n:'Ноги: становая',ex:[['dead',3,3,5],['hack',3,8,12],['bulg',3,8,10],['legcurl',3,10,12],['legext',2,12,15],['calfsit',3,12,20],['ccrunch',3,12,15]]}}};
-Object.assign(PROGS.start,{lv:1,who:'Новичок: первые 3–6 месяцев'});Object.assign(PROGS.fb,{lv:2,who:'Средний: до 2 лет занятий'});Object.assign(PROGS.f5,{lv:2,who:'Средний: хочешь больше силы'});
+Object.assign(PROGS.start,{lv:1,who:'Новичок: первые 3–6 месяцев'});Object.assign(PROGS.fb,{lv:2,who:'Средний: до 2 лет, лучший выбор на массу'});Object.assign(PROGS.f5,{lv:2,who:'Средний: хочешь больше силы'});
 Object.assign(PROGS.ul,{lv:2,who:'Средний: ходишь 4 раза в неделю'});Object.assign(PROGS.ppl,{lv:3,who:'Опытный: больше года регулярно'});Object.assign(PROGS.pplx,{lv:3,who:'Опытный: 6 тренировок в неделю'});PROGS.home.hide=1;
+/* какая программа подходит именно тебе: опыт по записям, режим (через день или дни недели), вес и рост */
+function progRec(){const n=S.ws.length,alt=S.set.alt,d=S.set.days.length;let k=n<12&&!(S.P?.ref?.bench?.w>=40)?'fb':alt||d<=3?'fb':d==4?'ul':'pplx';if(n<6&&!(S.P?.ref?.bench?.w))k='start';
+  const P=S.P||{},why=`рост ${P.h||168} см, вес ${fmt(S.kg)} кг, ${alt?'тренировки через день':d+' '+pl(d,'день','дня','дней')+' в неделю'}, ${n} ${pl(n,'тренировка','тренировки','тренировок')} в записях`;return{k,why}}
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const progMin=k=>{const P=progPlan(k),d=Object.values(P);return Math.round(d.reduce((a,x)=>a+x.ex.reduce((b,s)=>b+s.s*((s.rest||90)+45),0),0)/d.length/60/5)*5+10};
 
