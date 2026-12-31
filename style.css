@@ -333,3 +333,4 @@ body::before{background:var(--stage)}
 .ach{overflow:hidden}
 .ach .bar{overflow:hidden;border-radius:4px;margin-top:2px}
 .ach .bar i{width:auto;height:100%;border-radius:4px;display:block}
+.ach .ar9{font-size:11px;padding:2px 6px;min-height:0;color:inherit;opacity:.75;text-decoration:underline}
