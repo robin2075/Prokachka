@@ -188,8 +188,8 @@ svg.ch1{width:100%;display:block;height:auto;overflow:visible}svg.ch1 text{font:
 .achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ach{display:grid;justify-items:center;text-align:center;gap:4px;padding:10px 6px;border-radius:16px;background:var(--soft);opacity:.55}
 .ach.on{opacity:1;background:linear-gradient(160deg,rgba(255,212,94,.28),rgba(255,138,61,.12))}
-.ach i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
-.ach.on i{background:linear-gradient(135deg,#ffd45e,#ff8a3d)}
+.ach>i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card)}
+.ach.on>i{background:linear-gradient(135deg,#ffd45e,#ff8a3d)}
 .ach svg{width:24px;height:24px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ach.on svg{stroke:#1b1f3b}
 .ach b{font-size:13px;line-height:1.15}
@@ -329,3 +329,7 @@ body::before{background:var(--stage)}
 .top h1{font-size:clamp(26px,7.6vw,34px)}
 .sw9{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;border:1.5px solid var(--line,#0002);color:inherit}
 .st9{font-size:14px}.st9 b{color:#f0a000;letter-spacing:1px;font-size:15px}
+/* v12: полоска прогресса ачивки больше не превращается в красный круг */
+.ach{overflow:hidden}
+.ach .bar{overflow:hidden;border-radius:4px;margin-top:2px}
+.ach .bar i{width:auto;height:100%;border-radius:4px;display:block}
